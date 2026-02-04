@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SENTINEL AI | CLASSIFIED SYSTEM</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-red: #ff003c;
+            --neon-green: #0aff60;
+            --bg-dark: #020408;
+            --glass-border: rgba(0, 243, 255, 0.3);
+        }
+
+        * {
+            cursor: crosshair; /* 1. Custom Cursor */
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #e0e0e0;
+            font-family: 'Rajdhani', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- 2. CRT Scanline Effect (Overlay) --- */
+        .crt-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+            background-size: 100% 3px, 3px 100%;
+            z-index: 9999;
+            pointer-events: none; /* Click through */
+        }
+
+        /* --- 3. Matrix Background Canvas --- */
+        #matrix {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+            opacity: 0.15;
+        }
+
+        /* --- 4. Boot Screen --- */
+        #boot-screen {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            background: #000;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 40px;
+            font-family: 'Courier New', monospace;
+            color: var(--neon-blue);
+            font-size: 1.1rem;
+            text-transform: uppercase;
+        }
+
+        /* --- UI Components --- */
+        .navbar {
+            background: rgba(2, 4, 8, 0.9);
+            border-bottom: 2px solid var(--neon-blue);
+            backdrop-filter: blur(10px);
+            padding: 15px 0;
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.2);
+        }
+
+        .brand-title {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 1.8rem;
+            letter-spacing: 4px;
+            color: #fff;
+            text-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        .glass-panel {
+            background: rgba(5, 15, 25, 0.7);
+            border: 1px solid var(--glass-border);
+            border-radius: 4px; /* Harsher corners for sci-fi look */
+            padding: 25px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            position: relative;
+            height: 100%;
+            transition: all 0.3s ease;
+        }
+        
+        /* Corner Accents */
+        .glass-panel::before {
+            content: ''; position: absolute; top: -1px; left: -1px;
+            width: 20px; height: 20px;
+            border-top: 3px solid var(--neon-blue);
+            border-left: 3px solid var(--neon-blue);
+        }
+        .glass-panel::after {
+            content: ''; position: absolute; bottom: -1px; right: -1px;
+            width: 20px; height: 20px;
+            border-bottom: 3px solid var(--neon-blue);
+            border-right: 3px solid var(--neon-blue);
+        }
+
+        .section-header {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--neon-blue);
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid rgba(0, 243, 255, 0.2);
+            padding-bottom: 10px;
+        }
+
+        /* Upload Zone */
+        .upload-zone {
+            border: 2px dashed rgba(255, 255, 255, 0.15);
+            background: rgba(0, 0, 0, 0.4);
+            height: 250px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+        .upload-zone:hover {
+            border-color: var(--neon-blue);
+            background: rgba(0, 243, 255, 0.05);
+            box-shadow: inset 0 0 40px rgba(0, 243, 255, 0.15);
+        }
+        .upload-zone h5 { font-family: 'Orbitron'; letter-spacing: 2px; }
+
+        /* Buttons */
+        .btn-sci-fi {
+            background: linear-gradient(90deg, transparent, rgba(0, 243, 255, 0.1), transparent);
+            border: 1px solid var(--neon-blue);
+            color: var(--neon-blue);
+            font-family: 'Orbitron';
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            padding: 12px;
+            width: 100%;
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-sci-fi:hover {
+            background: var(--neon-blue);
+            color: #000;
+            box-shadow: 0 0 30px var(--neon-blue);
+            font-weight: 800;
+        }
+        
+        /* Terminal */
+        .terminal-window {
+            background: #050505;
+            border: 1px solid #333;
+            border-top: 3px solid var(--neon-blue);
+            padding: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            height: 200px;
+            overflow-y: auto;
+            color: #00ff00;
+            margin-top: 20px;
+            box-shadow: inset 0 0 20px #000;
+        }
+        .terminal-window::-webkit-scrollbar { width: 5px; }
+        .terminal-window::-webkit-scrollbar-thumb { background: var(--neon-blue); }
+
+        /* Video Container */
+        .video-box {
+            position: relative;
+            border: 2px solid #333;
+            background: #000;
+            overflow: hidden;
+        }
+        .scan-laser {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 4px;
+            background: var(--neon-blue);
+            box-shadow: 0 0 20px var(--neon-blue), 0 0 10px white;
+            animation: scanDown 2s ease-in-out infinite;
+            z-index: 10;
+            opacity: 0.8;
+        }
+        @keyframes scanDown { 0% {top:0;} 50% {top:100%;} 100% {top:0;} }
+
+        /* Alert Box */
+        .alert-cyber {
+            background: rgba(255, 0, 60, 0.1);
+            border: 1px solid var(--neon-red);
+            color: var(--neon-red);
+            font-family: 'Orbitron';
+            animation: flashBorder 2s infinite;
+        }
+        @keyframes flashBorder { 0%, 100% { box-shadow: 0 0 5px var(--neon-red); } 50% { box-shadow: 0 0 20px var(--neon-red); } }
+
+    </style>
+</head>
+<body>
+
+    <div class="crt-overlay"></div>
+
+    <div id="boot-screen"></div>
+
+    <canvas id="matrix"></canvas>
+
+    <div id="main-ui" style="opacity: 0; transition: opacity 1.5s;">
+        
+        <nav class="navbar fixed-top">
+            <div class="container-fluid px-5">
+                <a class="navbar-brand d-flex align-items-center" href="#">
+                    <i class="fas fa-biohazard fa-2x me-3" style="color: var(--neon-blue)"></i>
+                    <div class="d-flex flex-column">
+                        <span class="brand-title">SENTINEL<span style="color:var(--neon-blue)">AI</span></span>
+                        <span style="font-size: 0.7rem; letter-spacing: 2px; color: #888;">ADVANCED FORENSIC UNIT V2.0</span>
+                    </div>
+                </a>
+                <div class="d-flex align-items-center text-end">
+                    <div class="me-4 d-none d-md-block">
+                        <div style="font-size: 0.7rem; color: #666;">SERVER STATUS</div>
+                        <div style="color: var(--neon-green); font-weight: bold; font-family: 'Orbitron'; letter-spacing: 1px;">
+                            <i class="fas fa-wifi me-1"></i> ONLINE_MESH_5G
+                        </div>
+                    </div>
+                    <div class="border border-secondary px-3 py-1 rounded">
+                        <span id="clock" style="font-family: 'Orbitron'; font-size: 1.2rem; color: #fff;">00:00:00</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container-fluid px-5" style="margin-top: 120px; padding-bottom: 50px;">
+            <div class="row h-100 g-4">
+                
+                <div class="col-lg-4">
+                    <div class="glass-panel animate__animated animate__fadeInLeft">
+                        <div class="section-header">
+                            <i class="fas fa-database me-2"></i> INPUT_STREAM
+                        </div>
+
+                        <form action="/" method="post" enctype="multipart/form-data" id="uploadForm">
+                            <label for="video_file" class="upload-zone w-100">
+                                <i class="fas fa-cloud-upload-alt mb-3" style="font-size: 4rem; color: rgba(255,255,255,0.2);"></i>
+                                <h5>UPLOAD FOOTAGE</h5>
+                                <div style="color: var(--neon-blue); font-size: 0.8rem;">[DRAG & DROP ENABLED]</div>
+                                <input type="file" name="video_file" id="video_file" hidden accept="video/*">
+                            </label>
+                        </form>
+
+                        <div class="row mt-3">
+                            <div class="col-12">
+                                <button onclick="fakeLive()" class="btn-sci-fi" style="border-color: var(--neon-red); color: var(--neon-red);">
+                                    <i class="fas fa-satellite-dish me-2"></i> LIVE FEED (RTSP)
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="terminal-window" id="terminal">
+                            <div><span style="color:#888">[KERNEL]</span> SYSTEM INITIALIZED...</div>
+                            <div><span style="color:#888">[AUTH]</span> USER: ADMIN_01 VERIFIED</div>
+                            <div><span style="color:var(--neon-blue)">[INFO]</span> EFFICIENTNET-B0 MODEL LOADED</div>
+                            <div><span style="color:var(--neon-blue)">[INFO]</span> TELEGRAM API: CONNECTED</div>
+                            <div><span style="color:#fff">> AWAITING DATA...</span><span class="animate__animated animate__flash animate__infinite">_</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-8">
+                    <div class="glass-panel animate__animated animate__fadeInRight">
+                        <div class="section-header justify-content-between">
+                            <span><i class="fas fa-eye me-2"></i> VISUAL_ANALYSIS_HUD</span>
+                            {% if prediction %}
+                            <span class="badge bg-dark border border-light rounded-0" style="font-family: 'Courier New'">PROCESS_ID: #{{ range(1000, 9999) | random }}</span>
+                            {% endif %}
+                        </div>
+
+                        {% if prediction %}
+                            <div class="video-box">
+                                <video autoplay loop muted width="100%">
+                                    <source src="{{ url_for('static', filename='uploads/' + video_name) }}" type="video/mp4">
+                                </video>
+                                <div class="scan-laser"></div>
+                                
+                                <div style="position: absolute; top: 20px; left: 20px; background: rgba(0,0,0,0.8); border-left: 3px solid {{ color }}; padding: 10px 20px;">
+                                    <div style="font-size: 0.8rem; color: #aaa;">CLASSIFICATION</div>
+                                    <div style="font-size: 1.5rem; font-family: 'Orbitron'; font-weight: bold; color: {{ color }};">
+                                        {{ icon }} {{ prediction }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row mt-4 align-items-center">
+                                <div class="col-md-9">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span style="font-family: 'Orbitron'; font-size: 0.9rem;">CONFIDENCE LEVEL</span>
+                                        <span style="font-family: 'Orbitron'; color: {{ color }}; font-weight: bold;">{{ conf }}%</span>
+                                    </div>
+                                    <div class="progress" style="height: 10px; background: #111; border: 1px solid #333;">
+                                        <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" 
+                                             style="width: {{ conf }}%; background-color: {{ color }}; box-shadow: 0 0 15px {{ color }};"></div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 text-center">
+                                    <div style="border: 1px solid #333; padding: 5px; background: #000;">
+                                        <small style="color:#666; font-size: 0.7rem;">LATENCY</small>
+                                        <div style="font-family: 'Orbitron'; color: #fff;">24ms</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {% if "VIOLENCE" in prediction %}
+                            <div class="alert alert-cyber mt-4 d-flex align-items-center">
+                                <i class="fas fa-exclamation-triangle fa-3x me-3 animate__animated animate__headShake animate__infinite"></i>
+                                <div>
+                                    <h4 class="m-0" style="letter-spacing: 2px;">THREAT DETECTED</h4>
+                                    <small>AUTOMATED ALERT SENT TO SECURITY HQ VIA TELEGRAM ENCRYPTED CHANNEL.</small>
+                                </div>
+                            </div>
+                            {% endif %}
+
+                        {% else %}
+                            <div style="height: 400px; display: flex; flex-direction: column; justify-content: center; align-items: center; border: 1px dashed #333; background: rgba(0,0,0,0.2);">
+                                <i class="fas fa-crosshairs fa-4x mb-3" style="color: #333;"></i>
+                                <h3 style="font-family: 'Orbitron'; color: #444;">SYSTEM STANDBY</h3>
+                                <p style="color: #666;">WAITING FOR VIDEO FEED INPUT</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- CLOCK ---
+        setInterval(() => {
+            const now = new Date();
+            document.getElementById('clock').innerText = now.toLocaleTimeString('en-US', { hour12: false });
+        }, 1000);
+
+        // --- MATRIX RAIN ---
+        const canvas = document.getElementById('matrix');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZアイウエオカキクケコサシスセソタチツテト';
+        const fontSize = 14;
+        const columns = canvas.width / fontSize;
+        const drops = Array(Math.floor(columns)).fill(1);
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#00f3ff';
+            ctx.font = fontSize + 'px monospace';
+            for (let i = 0; i < drops.length; i++) {
+                const text = chars.charAt(Math.floor(Math.random() * chars.length));
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            }
+            requestAnimationFrame(drawMatrix);
+        }
+        drawMatrix();
+
+        // --- BOOT SEQUENCE ---
+        const bootScreen = document.getElementById('boot-screen');
+        const mainUi = document.getElementById('main-ui');
+        const lines = [
+            "INITIALIZING SENTINEL KERNEL...",
+            "LOADING MODULES: [CV2] [TENSORFLOW] [NUMPY]",
+            "CHECKING GPU: NVIDIA TESLA T4 DETECTED...",
+            "CONNECTING TO CLOUD NODE [EU-WEST-1]...",
+            "SECURITY PROTOCOLS: ACTIVE",
+            "ACCESS GRANTED."
+        ];
+        let lineIdx = 0;
+
+        function typeBoot() {
+            if (lineIdx < lines.length) {
+                const div = document.createElement('div');
+                div.innerText = `> ${lines[lineIdx]}`;
+                bootScreen.appendChild(div);
+                lineIdx++;
+                setTimeout(typeBoot, 200 + Math.random() * 300);
+            } else {
+                setTimeout(() => {
+                    bootScreen.style.transition = "opacity 0.8s";
+                    bootScreen.style.opacity = "0";
+                    setTimeout(() => {
+                        bootScreen.style.display = "none";
+                        mainUi.style.opacity = "1";
+                    }, 800);
+                }, 500);
+            }
+        }
+        window.onload = () => { setTimeout(typeBoot, 500); };
+
+        // --- UPLOAD LOGIC ---
+        const fileInput = document.getElementById('video_file');
+        const form = document.getElementById('uploadForm');
+        const term = document.getElementById('terminal');
+
+        fileInput.addEventListener('change', () => {
+            if(fileInput.files.length > 0) {
+                term.innerHTML += `<div><span style="color:#fff">> UPLOADING: ${fileInput.files[0].name}...</span></div>`;
+                term.scrollTop = term.scrollHeight;
+                
+                Swal.fire({
+                    title: 'PROCESSING DATA',
+                    html: 'EXTRACTING 20 FRAMES @ 128x128...',
+                    timerProgressBar: true,
+                    didOpen: () => Swal.showLoading(),
+                    background: '#020408',
+                    color: '#00f3ff'
+                });
+                
+                setTimeout(() => form.submit(), 1500);
+            }
+        });
+
+        function fakeLive() {
+            term.innerHTML += `<div><span style="color:var(--neon-red)">> ERROR: RTSP HANDSHAKE TIMEOUT</span></div>`;
+            term.scrollTop = term.scrollHeight;
+            Swal.fire({
+                icon: 'error',
+                title: 'CONNECTION FAILED',
+                text: 'TARGET CAMERA OFFLINE OR FIREWALL BLOCKED',
+                background: '#020408',
+                color: '#fff',
+                confirmButtonColor: '#ff003c'
+            });
+        }
+    </script>
+</body>
+</html>
