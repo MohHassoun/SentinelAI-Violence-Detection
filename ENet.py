@@ -25,8 +25,10 @@ CLASSES_LIST = ["NonViolence", "Violence"]
 MODEL_PATH = 'sentinel_final.weights.h5'
 
 # --- Telegram Config ---
-TELEGRAM_TOKEN = "8153946727:AAFWJZ-_ZtULdor5-gjgykDNXOVmW_6MClc"
-CHAT_ID = "5443011226"
+# Read from the environment so no secret lives in the repository.
+# Leave them unset to run without alerts.
+TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
+CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
 LAST_ALERT_TIME = 0
 ALERT_COOLDOWN = 3  # Seconds to prevent spamming
 
@@ -37,6 +39,8 @@ ALERT_COOLDOWN = 3  # Seconds to prevent spamming
 def send_telegram_alert(video_name):
     """ Sends a text alert to Telegram when violence is detected. """
     global LAST_ALERT_TIME
+    if not TELEGRAM_TOKEN or not CHAT_ID:
+        return
     current_time = time.time()
 
     # Anti-Spam Check (Prevents sending too many messages)
@@ -46,7 +50,7 @@ def send_telegram_alert(video_name):
         data = {"chat_id": CHAT_ID, "text": msg, "parse_mode": "Markdown"}
 
         try:
-            requests.post(url, data=data)
+            requests.post(url, data=data, timeout=10)
             print("✅ Telegram Alert Sent!")
             LAST_ALERT_TIME = current_time
         except Exception as e:

@@ -9,3 +9,4 @@ matplotlib==3.7.1
 pillow==9.5.0
 imutils==0.5.4
 imageio==2.31.1
+requests==2.31.0
