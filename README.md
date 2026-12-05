@@ -111,7 +111,7 @@ Open http://127.0.0.1:5000, upload a clip (up to 50 MB) and the dashboard shows 
 ## Team
 
 - **Osaid Al-Hawamdeh**: [@OsaidZiad04](https://github.com/OsaidZiad04)
-- **Mohammed Hassouna**: [@Hidra141](https://github.com/Hidra141)
+- **Mohamed Hassouna**: [@Hidra141](https://github.com/Hidra141)
 - **Hala Al-Awawdeh**
 
 Supervised by **Dr. Mohammad Al-Mse'ideen**, Tafila Technical University.
