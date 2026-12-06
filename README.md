@@ -82,7 +82,7 @@ flowchart LR
 ## Run it locally
 
 ```bash
-git clone https://github.com/Hidra141/SentinelAI-Violence-Detection.git
+git clone https://github.com/MohHassoun/SentinelAI-Violence-Detection.git
 cd SentinelAI-Violence-Detection
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
@@ -111,7 +111,7 @@ Open http://127.0.0.1:5000, upload a clip (up to 50 MB) and the dashboard shows 
 ## Team
 
 - **Osaid Al-Hawamdeh**: [@OsaidZiad04](https://github.com/OsaidZiad04)
-- **Mohamed Hassouna**: [@Hidra141](https://github.com/Hidra141)
+- **Mohamed Hassouna**: [@MohHassoun](https://github.com/MohHassoun)
 - **Hala Al-Awawdeh**
 
 Supervised by **Dr. Mohammad Al-Mse'ideen**, Tafila Technical University.
